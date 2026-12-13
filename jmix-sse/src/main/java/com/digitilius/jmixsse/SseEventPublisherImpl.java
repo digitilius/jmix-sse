@@ -67,7 +67,8 @@ public class SseEventPublisherImpl implements SseEventPublisher {
 
     private String toJson(@Nullable Object payload) {
         if (payload instanceof SseEventRequest.JsonPayload json) {
-            return json.json();
+            // Validate and compact: a JSON text with line breaks would split the SSE data field.
+            return jsonMapper.writeValueAsString(jsonMapper.readTree(json.json()));
         }
         return jsonMapper.writeValueAsString(payload);
     }

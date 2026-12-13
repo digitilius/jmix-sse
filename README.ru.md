@@ -49,12 +49,52 @@ publisher.publish(SseEventRequest.builder("article.changed")
 - При записи берётся транзакционный advisory lock PostgreSQL, поэтому порядок коммитов совпадает с порядком `id`, и повтор по `Last-Event-ID` не теряет запись, которая зафиксировалась позже с меньшим `id`. Записи в журнал поэтому идут по одной во всём кластере. На других СУБД (HSQLDB в тестах) блокировка не берётся.
 - `SseJournal` читает записи по `id` (для отладки или своего polling у хоста).
 
+## Поток событий
+
+`GET` `jmix.sse.path` (по умолчанию `/events`; у Editorial Lab — `/api/v1/events`), `text/event-stream` на Spring MVC `SseEmitter`.
+
+- В кадре есть `id:` (id журнала), `event:` (тип события) и `data:` (JSON хоста). У транзитных событий нет `id:`, поэтому `Last-Event-ID` клиента остаётся на последнем сохранённом событии.
+- `Last-Event-ID`: досылаются сохранённые события после этого id, адресованные пользователю и видимые ему, если id ещё в окне повтора (5 мин). Неизвестный или слишком старый id — не ошибка: поток идёт с «живых» событий, клиент перечитывает состояние через REST.
+- Каждые 25 с — комментарий `:ping`; первый кадр — комментарий `:connected`.
+- Поток закрывается в момент истечения токена, который сообщает хост; клиент получает новый токен и переподключается с `Last-Event-ID`.
+- До 5 потоков на пользователя на узле: новый сверх лимита закрывает самый старый. У каждого потока свой писатель (виртуальный поток) и ограниченная очередь; клиент, отставший на `max-queued-events`, отключается и добирает события при переподключении.
+- Клиент — на fetch с заголовком `Authorization` (например `@microsoft/fetch-event-source`); голый `EventSource` заголовок не шлёт, токен в query не поддерживается.
+
+### SPI хоста
+
+Хост объявляет один бин `SseHostSpi` и защищает путь потока в своей цепочке фильтров безопасности:
+
+```java
+@Component
+class EditorialSseHostSpi implements SseHostSpi {
+
+    @Override
+    public SseSubscriber resolveSubscriber(HttpServletRequest request) {
+        // null -> 401
+        return new SseSubscriber(userId, officeId, tokenExpiresAt, null /* все топики */);
+    }
+
+    @Override
+    public boolean isVisible(SseEvent event, SseSubscriber subscriber) {
+        return membershipAllows(subscriber.userId(), event); // вызывается не в потоке запроса: решаем по userId
+    }
+}
+```
+
+До проверки видимости аддон сверяет адресацию: событие с тенантом, пользователем или топиком уходит только подписчикам с тем же тенантом, тем же пользователем или подпиской на этот топик. Без бина `SseHostSpi` эндпоинт отвечает 501.
+
 ## Настройки
 
 | Свойство | По умолчанию | Смысл |
 |---|---|---|
 | `jmix.sse.retention` | `24h` | Сколько хранятся записи журнала |
 | `jmix.sse.cleanup-interval` | `10m` | Как часто удаляются истёкшие записи (свой поток, `@EnableScheduling` не нужен) |
+| `jmix.sse.path` | `/events` | Путь эндпоинта потока |
+| `jmix.sse.replay-window` | `5m` | Насколько назад досылаются события по `Last-Event-ID` |
+| `jmix.sse.max-replay-events` | `1000` | Сколько событий досылается за одно переподключение |
+| `jmix.sse.heartbeat-interval` | `25s` | Интервал комментариев `:ping` |
+| `jmix.sse.max-connections-per-user` | `5` | Потоков на пользователя на одном узле |
+| `jmix.sse.max-queued-events` | `256` | Очередь потока; более медленный клиент отключается |
 
 ## Сборка
 

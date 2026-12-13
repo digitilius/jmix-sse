@@ -11,10 +11,16 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Base class of integration tests on a real PostgreSQL: one container per test JVM on a random host port,
- * removed by Testcontainers when the JVM exits.
+ * removed by Testcontainers when the JVM exits. The web server also listens on a random port.
  */
-@SpringBootTest(classes = TestApplication.class)
-@Import(RecordingDelivery.class)
+@SpringBootTest(
+        classes = TestApplication.class,
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "jmix.sse.path=/api/v1/events",
+                "jmix.sse.heartbeat-interval=300ms"
+        })
+@Import({RecordingDelivery.class, TestHostSpi.class})
 public abstract class PostgresIntegrationTest {
 
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");

@@ -6,6 +6,9 @@ dependencies {
     api 'io.jmix.data:jmix-data'
     api 'org.springframework:spring-jdbc'
     api 'tools.jackson.core:jackson-databind'
+    api 'org.springframework:spring-webmvc'
+    compileOnly platform("io.jmix.bom:jmix-bom:3.1.1")
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

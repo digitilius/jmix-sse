@@ -8,6 +8,7 @@ dependencies {
     // Minimal Jmix host application for integration tests (see src/test).
     testImplementation 'io.jmix.core:jmix-core-starter'
     testImplementation 'io.jmix.data:jmix-eclipselink-starter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-web'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.hsqldb:hsqldb'
     // Journal and advisory-lock tests run on a real PostgreSQL in a container on a random port.
