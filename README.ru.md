@@ -4,33 +4,61 @@
 
 Общий Jmix-аддон живых обновлений по Server-Sent Events (односторонняя отправка с сервера). Хост публикует внутренние события (изменение домена, вебхук движка процессов: задача создана, назначена, завершена), а аддон доставляет их в браузеры подписанных пользователей.
 
-Платформа: Jmix 3.1.1, Java 21, Spring Boot 4.1.2, Jackson 3 (`tools.jackson`), Spring MVC `SseEmitter` (без WebFlux).
+Аддон ведёт журнал доставки только на добавление в базе хоста, отправляет события только после коммита транзакции хоста, досылает пропущенные события по `Last-Event-ID`, шлёт пинги и закрывает поток по истечении токена доступа. Основа — Spring MVC `SseEmitter`, без WebFlux.
 
-Бриф: [бриф аддона jmix-sse](https://github.com/digitilius/editorial-lab/blob/main/docs/architecture/addons/jmix-sse.md) в [digitilius/editorial-lab](https://github.com/digitilius/editorial-lab).
+Бриф: [бриф аддона jmix-sse](https://github.com/digitilius/editorial-lab/blob/main/docs/architecture/addons/jmix-sse.md) в [digitilius/editorial-lab](https://github.com/digitilius/editorial-lab). Изменения: [CHANGELOG.md](CHANGELOG.md) (на английском).
 
-## Статус
+## Совместимость
 
-В работе, цель — версия 0.1.0. Артефакт публикуется в GitHub Packages организации `digitilius`; хост зависит от фиксированной версии.
+| Аддон | Jmix | Spring Boot | Java | Jackson |
+|---|---|---|---|---|
+| 0.1.0 | 3.1.1 | 4.1.2 | 21 | 3 (`tools.jackson`) |
 
-## Модули
+## Установка
+
+Аддон публикуется в GitHub Packages организации `digitilius`. GitHub Packages требует токен с правом `read:packages` даже для публичных пакетов. Создайте personal access token (classic) с `read:packages` и запишите его в `~/.gradle/gradle.properties`:
+
+```properties
+gpr.user=<имя пользователя GitHub>
+gpr.key=<токен с read:packages>
+```
+
+или задайте переменные окружения `GITHUB_ACTOR` и `GITHUB_TOKEN`.
+
+В `build.gradle` хоста:
+
+```groovy
+repositories {
+    maven {
+        url = 'https://maven.pkg.github.com/digitilius/jmix-sse'
+        credentials {
+            username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
+            password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.key')
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.digitilius:jmix-sse-starter:0.1.0'
+}
+```
 
 | Модуль | Артефакт | Назначение |
 |---|---|---|
 | `jmix-sse` | `com.digitilius:jmix-sse` | Jmix-модуль (`JmixSseConfiguration`, `@JmixModule`): журнал, публикация, эндпоинт потока |
 | `jmix-sse-starter` | `com.digitilius:jmix-sse-starter` | автоконфигурация Spring Boot; хост подключает именно его |
 
-## Подключение к хосту
+Затем подключите changelog аддона в главный Liquibase changelog хоста, рядом с остальными модулями Jmix:
 
-1. Добавьте в зависимости хоста `com.digitilius:jmix-sse-starter`.
-2. Подключите changelog аддона в главный Liquibase changelog хоста, рядом с остальными модулями Jmix:
+```xml
+<include file="/com/digitilius/jmixsse/liquibase/changelog.xml"/>
+```
 
-   ```xml
-   <include file="/com/digitilius/jmixsse/liquibase/changelog.xml"/>
-   ```
+Он создаёт таблицу журнала `JSSE_EVENT`. Аддон работает с ней через обычный JDBC на основном источнике данных, JPA-сущностей нет.
 
-   Он создаёт таблицу журнала `JSSE_EVENT`. Аддон работает с ней через обычный JDBC на основном источнике данных, JPA-сущностей нет.
+## Использование
 
-## Публикация событий
+Публикация события внутри транзакции хоста:
 
 ```java
 @Autowired SseEventPublisher publisher;
@@ -59,6 +87,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 - Поток закрывается в момент истечения токена, который сообщает хост; клиент получает новый токен и переподключается с `Last-Event-ID`.
 - До 5 потоков на пользователя на узле: новый сверх лимита закрывает самый старый. У каждого потока свой писатель (виртуальный поток) и ограниченная очередь; клиент, отставший на `max-queued-events`, отключается и добирает события при переподключении.
 - Клиент — на fetch с заголовком `Authorization` (например `@microsoft/fetch-event-source`); голый `EventSource` заголовок не шлёт, токен в query не поддерживается.
+- Версия 0.1.0 работает на одном узле приложения. Рассылка между узлами (PostgreSQL `LISTEN`/`NOTIFY`) запланирована на 0.2.0.
 
 ### SPI хоста
 
@@ -102,7 +131,7 @@ class EditorialSseHostSpi implements SseHostSpi {
 ./gradlew build
 ```
 
-Сборка проверяет заголовки лицензии через Spotless (`./gradlew spotlessApply` их исправляет). Интеграционные тесты поднимают минимальное Jmix-приложение-хост из `jmix-sse-starter/src/test`.
+Сборка проверяет заголовки лицензии через Spotless (`./gradlew spotlessApply` их исправляет). Интеграционные тесты поднимают минимальное Jmix-приложение-хост из `jmix-sse-starter/src/test` и контейнер PostgreSQL (нужен Docker).
 
 ## Лицензия
 

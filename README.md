@@ -4,33 +4,61 @@
 
 A shared Jmix add-on for live updates over Server-Sent Events (one-way push from the server). The host application publishes internal events (a domain change, a process engine webhook: task created, assigned, completed), and the add-on delivers them to the browsers of subscribed users.
 
-Platform: Jmix 3.1.1, Java 21, Spring Boot 4.1.2, Jackson 3 (`tools.jackson`), Spring MVC `SseEmitter` (no WebFlux).
+It keeps an append-only delivery journal in the host database, publishes events only after the host transaction commits, replays missed events by `Last-Event-ID`, sends heartbeats and closes the stream when the access token expires. Built on Spring MVC `SseEmitter`, without WebFlux.
 
-Design brief: [jmix-sse brief](https://github.com/digitilius/editorial-lab/blob/main/docs/architecture/addons/jmix-sse.md) in [digitilius/editorial-lab](https://github.com/digitilius/editorial-lab).
+Design brief: [jmix-sse brief](https://github.com/digitilius/editorial-lab/blob/main/docs/architecture/addons/jmix-sse.md) in [digitilius/editorial-lab](https://github.com/digitilius/editorial-lab). Changes: [CHANGELOG.md](CHANGELOG.md).
 
-## Status
+## Compatibility
 
-Work in progress towards 0.1.0. The artifact will be published to GitHub Packages of the `digitilius` organization; hosts depend on a fixed version.
+| Add-on | Jmix | Spring Boot | Java | Jackson |
+|---|---|---|---|---|
+| 0.1.0 | 3.1.1 | 4.1.2 | 21 | 3 (`tools.jackson`) |
 
-## Modules
+## Installation
+
+The add-on is published to GitHub Packages of the `digitilius` organization. GitHub Packages requires a token with the `read:packages` scope even for public packages. Create a personal access token (classic) with `read:packages` and put it in `~/.gradle/gradle.properties`:
+
+```properties
+gpr.user=<GitHub user name>
+gpr.key=<token with read:packages>
+```
+
+or set the environment variables `GITHUB_ACTOR` and `GITHUB_TOKEN`.
+
+In `build.gradle` of the host:
+
+```groovy
+repositories {
+    maven {
+        url = 'https://maven.pkg.github.com/digitilius/jmix-sse'
+        credentials {
+            username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
+            password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.key')
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.digitilius:jmix-sse-starter:0.1.0'
+}
+```
 
 | Module | Artifact | Purpose |
 |---|---|---|
 | `jmix-sse` | `com.digitilius:jmix-sse` | Jmix module (`JmixSseConfiguration`, `@JmixModule`): journal, publisher, stream endpoint |
 | `jmix-sse-starter` | `com.digitilius:jmix-sse-starter` | Spring Boot auto-configuration; add this one to the host |
 
-## Adding to a host
+Then include the add-on changelog in the host master Liquibase changelog, next to the other Jmix modules:
 
-1. Add `com.digitilius:jmix-sse-starter` to the host dependencies.
-2. Include the add-on changelog in the host master Liquibase changelog, next to the other Jmix modules:
+```xml
+<include file="/com/digitilius/jmixsse/liquibase/changelog.xml"/>
+```
 
-   ```xml
-   <include file="/com/digitilius/jmixsse/liquibase/changelog.xml"/>
-   ```
+It creates the journal table `JSSE_EVENT`. The add-on accesses it with plain JDBC over the main data source; there are no JPA entities.
 
-   It creates the journal table `JSSE_EVENT`. The add-on accesses it with plain JDBC over the main data source; there are no JPA entities.
+## Usage
 
-## Publishing events
+Publish an event inside the host transaction:
 
 ```java
 @Autowired SseEventPublisher publisher;
@@ -59,6 +87,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 - The stream closes at the token expiry reported by the host; the client gets a new token and reconnects with `Last-Event-ID`.
 - Up to 5 streams per user on a node: a new one over the limit closes the oldest. Each stream has its own writer (virtual thread) and a bounded queue; a client that falls behind by `max-queued-events` is disconnected and catches up on reconnect.
 - Use a fetch-based client that sends `Authorization` (for example `@microsoft/fetch-event-source`); a bare `EventSource` cannot send the header, and tokens in the query string are not supported.
+- Version 0.1.0 serves a single application node. Fan-out between nodes (PostgreSQL `LISTEN`/`NOTIFY`) is planned for 0.2.0.
 
 ### Host SPI
 
@@ -102,7 +131,7 @@ Before the visibility check the add-on matches addressing: an event with a tenan
 ./gradlew build
 ```
 
-The build checks license headers with Spotless (`./gradlew spotlessApply` fixes them). Integration tests start a minimal Jmix host application from `jmix-sse-starter/src/test`.
+The build checks license headers with Spotless (`./gradlew spotlessApply` fixes them). Integration tests start a minimal Jmix host application from `jmix-sse-starter/src/test` and a PostgreSQL container (Docker required).
 
 ## License
 

@@ -1,0 +1,32 @@
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    # Publishes com.digitilius:jmix-sse and com.digitilius:jmix-sse-starter to GitHub Packages of digitilius.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check that the tag matches the project version
+        run: |
+          version=$(./gradlew -q properties --no-daemon | awk '$1 == "version:" { print $2 }')
+          echo "Project version: $version, tag: ${GITHUB_REF_NAME}"
+          test "v$version" = "$GITHUB_REF_NAME"
+      - run: ./gradlew build --no-daemon
+      - name: Publish to GitHub Packages
+        run: ./gradlew publish --no-daemon
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
