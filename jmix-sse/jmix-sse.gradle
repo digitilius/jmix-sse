@@ -1,0 +1,11 @@
+// Copyright 2026 Stanislav Makarov and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+dependencies {
+    api 'io.jmix.core:jmix-core'
+    api 'io.jmix.data:jmix-data'
+    api 'org.springframework:spring-jdbc'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

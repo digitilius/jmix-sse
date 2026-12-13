@@ -1,0 +1,11 @@
+// Copyright 2026 Stanislav Makarov and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+rootProject.name = 'jmix-sse-parent'
+
+include 'jmix-sse'
+include 'jmix-sse-starter'
+
+rootProject.children.each { project ->
+    project.buildFileName = "${project.name}.gradle"
+}

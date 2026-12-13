@@ -1,0 +1,8 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.jmix/
+jmix-studio.xml
+.DS_Store

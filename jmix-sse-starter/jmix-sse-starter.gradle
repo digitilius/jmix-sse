@@ -1,0 +1,14 @@
+// Copyright 2026 Stanislav Makarov and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+dependencies {
+    api project(':jmix-sse')
+    api 'org.springframework.boot:spring-boot-autoconfigure'
+
+    // Minimal Jmix host application for integration tests (see src/test).
+    testImplementation 'io.jmix.core:jmix-core-starter'
+    testImplementation 'io.jmix.data:jmix-eclipselink-starter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.hsqldb:hsqldb'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

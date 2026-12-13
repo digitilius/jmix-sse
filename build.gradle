@@ -1,0 +1,71 @@
+// Copyright 2026 Stanislav Makarov and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+plugins {
+    id 'io.jmix' version '3.1.1' apply false
+    id 'com.diffplug.spotless' version '8.12.0'
+}
+
+def jmixVersion = '3.1.1'
+def licenseHeaderText = '''// Copyright 2026 Stanislav Makarov and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+'''
+
+allprojects {
+    group = 'com.digitilius'
+    version = '0.1.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+        maven {
+            url = 'https://global.repo.jmix.io/repository/public'
+        }
+    }
+}
+
+spotless {
+    format('gradle') {
+        target '*.gradle', 'jmix-sse*/*.gradle'
+        licenseHeader licenseHeaderText, '(import|buildscript|pluginManagement|plugins|rootProject|base|dependencies|jmix)'
+    }
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'io.jmix'
+    apply plugin: 'com.diffplug.spotless'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+        withSourcesJar()
+    }
+
+    jmix {
+        bomVersion = jmixVersion
+        projectId = 'jsse'
+        // The addon has no JPA entities.
+        entitiesEnhancing {
+            enabled = false
+        }
+    }
+
+    spotless {
+        format('java') {
+            target 'src/*/java/**/*.java'
+            licenseHeader licenseHeaderText, '(package|import|public|class|module)'
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs.add('-parameters')
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        maxHeapSize = '768m'
+        maxParallelForks = 1
+    }
+}
