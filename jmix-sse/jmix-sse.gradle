@@ -5,6 +5,7 @@ dependencies {
     api 'io.jmix.core:jmix-core'
     api 'io.jmix.data:jmix-data'
     api 'org.springframework:spring-jdbc'
+    api 'tools.jackson.core:jackson-databind'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

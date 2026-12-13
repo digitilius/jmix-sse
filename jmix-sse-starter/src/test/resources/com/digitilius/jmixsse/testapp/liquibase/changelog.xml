@@ -3,10 +3,14 @@
   Copyright 2026 Stanislav Makarov and contributors
   SPDX-License-Identifier: Apache-2.0
 -->
-<!-- The test host application has no tables of its own; the addon changelog is merged in by Jmix. -->
+<!-- Master changelog of the test host application: like a real host, it includes the addon changelog. -->
 <databaseChangeLog
         xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="/io/jmix/data/liquibase/changelog.xml"/>
+    <include file="/com/digitilius/jmixsse/liquibase/changelog.xml"/>
+
 </databaseChangeLog>

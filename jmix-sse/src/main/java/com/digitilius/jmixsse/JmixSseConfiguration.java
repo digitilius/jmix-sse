@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Jmix module configuration of the jmix-sse addon.
  * <p>
- * The module base package is {@code com.digitilius.jmixsse}; Jmix picks up the addon's Liquibase changelog from
- * {@code com/digitilius/jmixsse/liquibase/changelog.xml}.
+ * The host includes the addon Liquibase changelog {@code /com/digitilius/jmixsse/liquibase/changelog.xml}
+ * in its master changelog, like the changelogs of other Jmix modules.
  */
 @Configuration
 @ComponentScan
