@@ -12,7 +12,7 @@
 
 | Аддон | Jmix | Spring Boot | Java | Jackson |
 |---|---|---|---|---|
-| 0.1.0 | 3.1.1 | 4.1.2 | 21 | 3 (`tools.jackson`) |
+| 0.1.1 | 3.1.1 | 4.1.2 | 21 | 3 (`tools.jackson`) |
 
 ## Установка
 
@@ -39,7 +39,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.digitilius:jmix-sse-starter:0.1.0'
+    implementation 'com.digitilius:jmix-sse-starter:0.1.1'
 }
 ```
 
@@ -87,7 +87,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 - Поток закрывается в момент истечения токена, который сообщает хост; клиент получает новый токен и переподключается с `Last-Event-ID`.
 - До 5 потоков на пользователя на узле: новый сверх лимита закрывает самый старый. У каждого потока свой писатель (виртуальный поток) и ограниченная очередь; клиент, отставший на `max-queued-events`, отключается и добирает события при переподключении.
 - Клиент — на fetch с заголовком `Authorization` (например `@microsoft/fetch-event-source`); голый `EventSource` заголовок не шлёт, токен в query не поддерживается.
-- Версия 0.1.0 работает на одном узле приложения. Рассылка между узлами (PostgreSQL `LISTEN`/`NOTIFY`) запланирована на 0.2.0.
+- Версия 0.1.1 работает на одном узле приложения. Рассылка между узлами (PostgreSQL `LISTEN`/`NOTIFY`) запланирована на 0.2.0.
 
 ### SPI хоста
 

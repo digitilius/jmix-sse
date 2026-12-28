@@ -12,7 +12,7 @@ Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 | Add-on | Jmix | Spring Boot | Java | Jackson |
 |---|---|---|---|---|
-| 0.1.0 | 3.1.1 | 4.1.2 | 21 | 3 (`tools.jackson`) |
+| 0.1.1 | 3.1.1 | 4.1.2 | 21 | 3 (`tools.jackson`) |
 
 ## Installation
 
@@ -39,7 +39,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.digitilius:jmix-sse-starter:0.1.0'
+    implementation 'com.digitilius:jmix-sse-starter:0.1.1'
 }
 ```
 
@@ -87,7 +87,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 - The stream closes at the token expiry reported by the host; the client gets a new token and reconnects with `Last-Event-ID`.
 - Up to 5 streams per user on a node: a new one over the limit closes the oldest. Each stream has its own writer (virtual thread) and a bounded queue; a client that falls behind by `max-queued-events` is disconnected and catches up on reconnect.
 - Use a fetch-based client that sends `Authorization` (for example `@microsoft/fetch-event-source`); a bare `EventSource` cannot send the header, and tokens in the query string are not supported.
-- Version 0.1.0 serves a single application node. Fan-out between nodes (PostgreSQL `LISTEN`/`NOTIFY`) is planned for 0.2.0.
+- Version 0.1.1 serves a single application node. Fan-out between nodes (PostgreSQL `LISTEN`/`NOTIFY`) is planned for 0.2.0.
 
 ### Host SPI
 
