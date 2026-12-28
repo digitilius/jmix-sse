@@ -66,8 +66,9 @@ subprojects {
                     }
                     developers {
                         developer {
-                            id = 'stasmakarov'
-                            name = 'Stanislav Makarov'
+                            id = 'digitilius'
+                            name = 'Digitilius'
+                            url = 'https://github.com/digitilius'
                         }
                     }
                     scm {
