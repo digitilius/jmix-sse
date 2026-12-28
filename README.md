@@ -125,6 +125,10 @@ Before the visibility check the add-on matches addressing: an event with a tenan
 | `jmix.sse.max-connections-per-user` | `5` | Streams per user on one node |
 | `jmix.sse.max-queued-events` | `256` | Queue per stream; a slower client is disconnected |
 
+## Demo Application
+
+See **[digitilius/jmix-addons-demo](https://github.com/digitilius/jmix-addons-demo)** — a complete Jmix 3.1.1 Petclinic showcase integrating `jmix-notify` (all 5 channels: In-app, Email/Mailpit, Telegram, Slack, Max), `jmix-sse`, and `digitilius-llm-connection` together in one runnable application.
+
 ## Build
 
 ```shell

@@ -125,6 +125,10 @@ class AppSseHostSpi implements SseHostSpi {
 | `jmix.sse.max-connections-per-user` | `5` | Потоков на пользователя на одном узле |
 | `jmix.sse.max-queued-events` | `256` | Очередь потока; более медленный клиент отключается |
 
+## Демо-приложение
+
+См. **[digitilius/jmix-addons-demo](https://github.com/digitilius/jmix-addons-demo)** — готовое демонстрационное приложение на базе Jmix 3.1.1 Petclinic, объединяющее `jmix-notify` (все 5 каналов: In-app, Email/Mailpit, Telegram, Slack, Max), `jmix-sse` и `digitilius-llm-connection`.
+
 ## Сборка
 
 ```shell
