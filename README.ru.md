@@ -6,7 +6,7 @@
 
 Аддон ведёт журнал доставки только на добавление в базе хоста, отправляет события только после коммита транзакции хоста, досылает пропущенные события по `Last-Event-ID`, шлёт пинги и закрывает поток по истечении токена доступа. Основа — Spring MVC `SseEmitter`, без WebFlux.
 
-Бриф: [бриф аддона jmix-sse](https://github.com/digitilius/editorial-lab/blob/main/docs/architecture/addons/jmix-sse.md) в [digitilius/editorial-lab](https://github.com/digitilius/editorial-lab). Изменения: [CHANGELOG.md](CHANGELOG.md) (на английском).
+Изменения перечислены в [CHANGELOG.md](CHANGELOG.md) (на английском).
 
 ## Совместимость
 
@@ -79,7 +79,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 
 ## Поток событий
 
-`GET` `jmix.sse.path` (по умолчанию `/events`; у Editorial Lab — `/api/v1/events`), `text/event-stream` на Spring MVC `SseEmitter`.
+`GET` `jmix.sse.path` (по умолчанию `/events`), `text/event-stream` на Spring MVC `SseEmitter`.
 
 - В кадре есть `id:` (id журнала), `event:` (тип события) и `data:` (JSON хоста). У транзитных событий нет `id:`, поэтому `Last-Event-ID` клиента остаётся на последнем сохранённом событии.
 - `Last-Event-ID`: досылаются сохранённые события после этого id, адресованные пользователю и видимые ему, если id ещё в окне повтора (5 мин). Неизвестный или слишком старый id — не ошибка: поток идёт с «живых» событий, клиент перечитывает состояние через REST.
@@ -95,7 +95,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 
 ```java
 @Component
-class EditorialSseHostSpi implements SseHostSpi {
+class AppSseHostSpi implements SseHostSpi {
 
     @Override
     public SseSubscriber resolveSubscriber(HttpServletRequest request) {
@@ -136,3 +136,5 @@ class EditorialSseHostSpi implements SseHostSpi {
 ## Лицензия
 
 Apache License 2.0, см. [LICENSE](LICENSE) и [NOTICE](NOTICE).
+
+Независимое community-дополнение, не связанное с Haulmont или проектом Jmix, не одобренное и не спонсируемое ими.

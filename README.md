@@ -6,7 +6,7 @@ A shared Jmix add-on for live updates over Server-Sent Events (one-way push from
 
 It keeps an append-only delivery journal in the host database, publishes events only after the host transaction commits, replays missed events by `Last-Event-ID`, sends heartbeats and closes the stream when the access token expires. Built on Spring MVC `SseEmitter`, without WebFlux.
 
-Design brief: [jmix-sse brief](https://github.com/digitilius/editorial-lab/blob/main/docs/architecture/addons/jmix-sse.md) in [digitilius/editorial-lab](https://github.com/digitilius/editorial-lab). Changes: [CHANGELOG.md](CHANGELOG.md).
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Compatibility
 
@@ -79,7 +79,7 @@ publisher.publish(SseEventRequest.builder("article.changed")
 
 ## Event stream
 
-`GET` `jmix.sse.path` (default `/events`; Editorial Lab uses `/api/v1/events`), `text/event-stream` on Spring MVC `SseEmitter`.
+`GET` `jmix.sse.path` (default `/events`), `text/event-stream` on Spring MVC `SseEmitter`.
 
 - Frames carry `id:` (journal id), `event:` (event type) and `data:` (host JSON). Transient events have no `id:`, so the client's `Last-Event-ID` stays on the last stored event.
 - `Last-Event-ID`: stored events after that id, addressed and visible to the user, are replayed if the id is still inside the replay window (5 min). An unknown or too old id is not an error: the stream starts with live events and the client reloads state over REST.
@@ -95,7 +95,7 @@ The host provides one `SseHostSpi` bean and protects the stream path in its secu
 
 ```java
 @Component
-class EditorialSseHostSpi implements SseHostSpi {
+class AppSseHostSpi implements SseHostSpi {
 
     @Override
     public SseSubscriber resolveSubscriber(HttpServletRequest request) {
@@ -136,3 +136,5 @@ The build checks license headers with Spotless (`./gradlew spotlessApply` fixes 
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Independent community add-on, not affiliated with, endorsed by, or sponsored by Haulmont or the Jmix project.
